@@ -2,25 +2,15 @@
 <label for="password">Password</label>
 <input id="password" type="password" minlength="8" required>
 
-<label>
-  <input type="checkbox" id="showPassword" style="width:auto;">
-  Show Password
-</label>
+<div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+  <input type="checkbox" id="showPassword" style="width:16px; height:16px;">
+  <label for="showPassword" style="margin:0; font-weight:normal;">Show Password</label>
+</div>
 
 <label for="confirmPassword">Confirm Password</label>
 <input id="confirmPassword" type="password" minlength="8" required>
 
-<label>
-  <input type="checkbox" id="showConfirmPassword" style="width:auto;">
-  Show Confirm Password
-</label>
-
-<script>
-document.getElementById("showPassword").addEventListener("change", function() {
-  document.getElementById("password").type = this.checked ? "text" : "password";
-});
-
-document.getElementById("showConfirmPassword").addEventListener("change", function() {
-  document.getElementById("confirmPassword").type = this.checked ? "text" : "password";
-});
-</script>
+<div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+  <input type="checkbox" id="showConfirmPassword" style="width:16px; height:16px;">
+  <label for="showConfirmPassword" style="margin:0; font-weight:normal;">Show Confirm Password</label>
+</div>
