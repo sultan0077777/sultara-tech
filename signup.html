@@ -1,16 +1,195 @@
 
-<label for="password">Password</label>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Sign Up | Sultara Tech</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:#eff8f1;
+color:#20302a;
+padding:30px 15px;
+}
+.container{
+max-width:480px;
+margin:30px auto;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 5px 25px rgba(0,0,0,.08);
+}
+h1{text-align:center;color:#13834b;margin-bottom:8px}
+.subtitle{text-align:center;color:#68756c;margin-bottom:25px}
+.field-label{display:block;margin:14px 0 6px;font-weight:bold}
+input:not([type="checkbox"]),select{
+width:100%;
+padding:12px;
+border:1px solid #d5e0d7;
+border-radius:6px;
+font-size:15px;
+}
+.show-option{
+display:flex;
+align-items:center;
+gap:8px;
+margin-top:9px;
+font-size:14px;
+}
+.show-option input{
+width:16px;
+height:16px;
+cursor:pointer;
+}
+button{
+width:100%;
+margin-top:22px;
+padding:14px;
+background:#13834b;
+color:white;
+border:0;
+border-radius:6px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+button:disabled{opacity:.6}
+#message{margin-top:18px;text-align:center;line-height:1.5}
+.links{text-align:center;margin-top:20px}
+a{color:#13834b;text-decoration:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>SULTARA TECH</h1>
+<p class="subtitle">Create Your Restaurant Account</p>
+
+<form id="signupForm">
+
+<label class="field-label" for="restaurant">Restaurant Name</label>
+<input id="restaurant" type="text" required>
+
+<label class="field-label" for="owner">Owner Name</label>
+<input id="owner" type="text" required>
+
+<label class="field-label" for="phone">Phone Number</label>
+<input id="phone" type="tel" pattern="[0-9]{10}" maxlength="10" required>
+
+<label class="field-label" for="email">Email Address</label>
+<input id="email" type="email" required>
+
+<label class="field-label" for="branches">Number of Branches</label>
+<select id="branches" required>
+<option value="">Select Branches</option>
+<option value="1">1 Branch</option>
+<option value="2-5">2–5 Branches</option>
+<option value="6-10">6–10 Branches</option>
+<option value="10+">10+ Branches</option>
+</select>
+
+<label class="field-label" for="password">Password</label>
 <input id="password" type="password" minlength="8" required>
 
-<div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
-  <input type="checkbox" id="showPassword" style="width:16px; height:16px;">
-  <label for="showPassword" style="margin:0; font-weight:normal;">Show Password</label>
+<div class="show-option">
+<input type="checkbox" id="showPassword">
+<label for="showPassword">Show Password</label>
 </div>
 
-<label for="confirmPassword">Confirm Password</label>
+<label class="field-label" for="confirmPassword">Confirm Password</label>
 <input id="confirmPassword" type="password" minlength="8" required>
 
-<div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
-  <input type="checkbox" id="showConfirmPassword" style="width:16px; height:16px;">
-  <label for="showConfirmPassword" style="margin:0; font-weight:normal;">Show Confirm Password</label>
+<div class="show-option">
+<input type="checkbox" id="showConfirmPassword">
+<label for="showConfirmPassword">Show Confirm Password</label>
 </div>
+
+<button type="submit" id="submitBtn">Create Account</button>
+<p id="message" role="status"></p>
+</form>
+
+<div class="links">
+Already registered? <a href="login.html">Restaurant Login</a>
+<br><br>
+<a href="index.html">Back to Home</a>
+</div>
+</div>
+
+<script>
+document.getElementById("showPassword").addEventListener("change",function(){
+document.getElementById("password").type=this.checked?"text":"password";
+});
+
+document.getElementById("showConfirmPassword").addEventListener("change",function(){
+document.getElementById("confirmPassword").type=this.checked?"text":"password";
+});
+</script>
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const form=document.getElementById("signupForm");
+const message=document.getElementById("message");
+const submitBtn=document.getElementById("submitBtn");
+
+form.addEventListener("submit",async function(e){
+e.preventDefault();
+
+const restaurant=document.getElementById("restaurant").value.trim();
+const owner=document.getElementById("owner").value.trim();
+const phone=document.getElementById("phone").value.trim();
+const email=document.getElementById("email").value.trim();
+const branches=document.getElementById("branches").value;
+const password=document.getElementById("password").value;
+const confirmPassword=document.getElementById("confirmPassword").value;
+
+if(password!==confirmPassword){
+message.textContent="Passwords do not match.";
+return;
+}
+
+if(password.length<8){
+message.textContent="Password must contain at least 8 characters.";
+return;
+}
+
+submitBtn.disabled=true;
+submitBtn.textContent="Creating Account...";
+message.textContent="";
+
+try{
+const {data,error}=await supabase.auth.signUp({
+email,
+password,
+options:{
+emailRedirectTo:"https://sultan0077777.github.io/sultara-tech/",
+data:{
+restaurant_name:restaurant,
+owner_name:owner,
+phone:phone,
+branch_count:branches
+}
+}
+});
+
+if(error) throw error;
+
+message.textContent=data.session
+?"Account created. You can now log in."
+:"Registration successful. Please check your email and confirm your address.";
+
+form.reset();
+
+}catch(error){
+message.textContent="Registration failed: "+error.message;
+}finally{
+submitBtn.disabled=false;
+submitBtn.textContent="Create Account";
+}
+});
+</script>
+</body>
+</html>
