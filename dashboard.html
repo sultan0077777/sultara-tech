@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Dashboard | Sultara Tech</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f2f8f3;color:#26352b}
+.sidebar{position:fixed;left:0;top:0;width:245px;height:100vh;background:#123d27;color:white;padding:25px 18px}
+.brand{font-size:23px;font-weight:bold;color:#75d69a;margin-bottom:35px}
+.sidebar a{display:block;color:white;text-decoration:none;padding:13px;margin:5px 0;border-radius:7px}
+.sidebar a:hover,.sidebar a.active{background:#168447}
+.main{margin-left:245px;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.topbar h1{color:#168447;font-size:26px}
+.logout{background:#168447;color:white;border:0;padding:11px 20px;border-radius:6px;cursor:pointer}
+.welcome{background:white;padding:24px;border-radius:12px;margin-bottom:24px;box-shadow:0 3px 15px #00000008}
+.welcome h2{margin-bottom:8px;color:#168447}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:25px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 15px #00000008}
+.card p{color:#777;font-size:14px;margin-bottom:12px}
+.card h2{color:#168447;font-size:27px}
+.section{margin:25px 0 15px;color:#168447}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{background:white;padding:23px;border-radius:10px;box-shadow:0 3px 15px #00000008}
+.feature h3{color:#168447;margin-bottom:10px}
+.feature p{color:#777;font-size:14px;line-height:1.5}
+.status{margin-top:25px;background:white;padding:18px;border-radius:10px;color:#777;font-size:14px}
+footer{text-align:center;padding:25px;color:#777;font-size:13px}
+@media(max-width:900px){
+.sidebar{width:190px}
+.main{margin-left:190px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.features{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+.sidebar{position:relative;width:100%;height:auto;padding:15px}
+.brand{margin-bottom:12px}
+.sidebar nav{display:grid;grid-template-columns:repeat(2,1fr)}
+.sidebar a{font-size:13px;padding:10px}
+.main{margin-left:0;padding:16px}
+.stats,.features{grid-template-columns:1fr 1fr}
+.topbar h1{font-size:20px}
+}
+@media(max-width:380px){
+.stats,.features{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<div class="brand">Sultara Tech</div>
+<nav>
+<a href="dashboard.html" class="active">Dashboard</a>
+<a href="#" data-feature="Orders">Orders</a>
+<a href="#" data-feature="Billing">Billing</a>
+<a href="#" data-feature="Menu Management">Menu Management</a>
+<a href="#" data-feature="Branch Management">Branches</a>
+<a href="#" data-feature="Staff Management">Staff</a>
+<a href="#" data-feature="Sales Reports">Sales Reports</a>
+<a href="#" data-feature="Expenses">Expenses</a>
+<a href="#" data-feature="Inventory">Inventory</a>
+<a href="#" data-feature="Settings">Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<h1>Restaurant Dashboard</h1>
+<button class="logout" id="logoutBtn">Logout</button>
+</div>
+
+<section class="welcome">
+<h2 id="restaurantName">Welcome!</h2>
+<p id="ownerName">Loading your restaurant account...</p>
+</section>
+
+<h2 class="section">Business Overview</h2>
+
+<section class="stats">
+<div class="card">
+<p>Today's Orders</p>
+<h2>0</h2>
+</div>
+<div class="card">
+<p>Today's Sales</p>
+<h2>₹0</h2>
+</div>
+<div class="card">
+<p>Active Branches</p>
+<h2 id="branchCount">0</h2>
+</div>
+<div class="card">
+<p>Pending Orders</p>
+<h2>0</h2>
+</div>
+</section>
+
+<h2 class="section">Restaurant Management</h2>
+
+<section class="features">
+<div class="feature"><h3>Orders</h3><p>View and manage customer orders.</p></div>
+<div class="feature"><h3>Billing</h3><p>Manage bills and payment records.</p></div>
+<div class="feature"><h3>Menu Management</h3><p>Manage food items and menu prices.</p></div>
+<div class="feature"><h3>Branch Management</h3><p>Manage your restaurant branches.</p></div>
+<div class="feature"><h3>Staff Management</h3><p>Manage restaurant employees and access.</p></div>
+<div class="feature"><h3>Sales Reports</h3><p>Review restaurant sales and performance.</p></div>
+<div class="feature"><h3>Expenses</h3><p>Record and monitor business expenses.</p></div>
+<div class="feature"><h3>Inventory</h3><p>Track ingredients and stock levels.</p></div>
+<div class="feature"><h3>Settings</h3><p>Manage your restaurant account settings.</p></div>
+</section>
+
+<div class="status" id="status">
+Dashboard layout is ready. Orders, sales, billing and other modules will be connected in upcoming development steps.
+</div>
+
+<footer>© 2026 Sultara Tech. All Rights Reserved.</footer>
+</main>
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const status=document.getElementById("status");
+
+async function loadDashboard(){
+const {data:{user},error:authError}=await supabase.auth.getUser();
+
+if(authError || !user){
+window.location.href="login.html";
+return;
+}
+
+const {data:restaurant,error}=await supabase
+.from("restaurants")
+.select("restaurant_name,owner_name,branch_count")
+.eq("owner_user_id",user.id)
+.maybeSingle();
+
+if(error){
+status.textContent="Unable to load restaurant details: "+error.message;
+return;
+}
+
+if(!restaurant){
+status.textContent="Your restaurant setup is incomplete. Please contact support.";
+return;
+}
+
+document.getElementById("restaurantName").textContent="Welcome, "+restaurant.restaurant_name;
+document.getElementById("ownerName").textContent="Restaurant owner: "+restaurant.owner_name;
+document.getElementById("branchCount").textContent=restaurant.branch_count;
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+const {error}=await supabase.auth.signOut();
+if(error){
+status.textContent="Logout failed: "+error.message;
+return;
+}
+window.location.href="login.html";
+});
+
+document.querySelectorAll("[data-feature]").forEach(link=>{
+link.addEventListener("click",event=>{
+event.preventDefault();
+status.textContent=link.dataset.feature+" module is not connected yet. We will build it step by step.";
+});
+});
+
+loadDashboard();
+</script>
+
+</body>
+</html>
