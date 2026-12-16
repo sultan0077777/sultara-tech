@@ -1,2 +1,66 @@
+
 <script type="module">
 import { supabase } from "./supabase.js";
+
+const form = document.getElementById("signupForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const restaurant = document.getElementById("restaurant").value.trim();
+  const owner = document.getElementById("owner").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const branches = document.getElementById("branches").value;
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "Password must contain at least 8 characters.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Creating Account...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: "https://sultan0077777.github.io/sultara-tech/",
+        data: {
+          restaurant_name: restaurant,
+          owner_name: owner,
+          phone: phone,
+          branch_count: branches
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      message.textContent = "Account created. You can now log in.";
+    } else {
+      message.textContent = "Registration successful. Please check your email and confirm your address.";
+    }
+
+    form.reset();
+
+  } catch (error) {
+    message.textContent = "Registration failed: " + error.message;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Create Account";
+  }
+});
+</script>
