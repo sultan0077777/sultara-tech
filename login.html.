@@ -121,6 +121,11 @@
       cursor: pointer;
     }
 
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .message {
       margin-top: 15px;
       text-align: center;
@@ -168,21 +173,32 @@
 
       <div class="form-group">
         <label for="email">Restaurant Email</label>
-        <input type="email" id="email"
+        <input
+          type="email"
+          id="email"
           placeholder="Enter your registered email"
-          autocomplete="username" required>
+          autocomplete="username"
+          required
+        >
       </div>
 
       <div class="form-group">
         <label for="password">Password</label>
 
         <div class="password-wrap">
-          <input type="password" id="password"
+          <input
+            type="password"
+            id="password"
             placeholder="Enter your password"
-            autocomplete="current-password" required>
+            autocomplete="current-password"
+            required
+          >
 
-          <button type="button" class="toggle-password"
-            id="togglePassword">Show</button>
+          <button
+            type="button"
+            class="toggle-password"
+            id="togglePassword"
+          >Show</button>
         </div>
 
         <a href="forgot-password.html" class="forgot">
@@ -225,6 +241,7 @@
 
   toggleButton.addEventListener("click", () => {
     const hidden = passwordInput.type === "password";
+
     passwordInput.type = hidden ? "text" : "password";
     toggleButton.textContent = hidden ? "Hide" : "Show";
   });
@@ -239,11 +256,10 @@
       const email = document.getElementById("email").value.trim();
       const password = passwordInput.value;
 
-      const { data, error } =
-        await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
       if (error) throw error;
 
