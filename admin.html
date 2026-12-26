@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sultara Tech | Super Admin Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7f4;color:#20352a}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#123c29;color:white;padding:25px 18px}
+.logo{font-size:23px;font-weight:bold;margin-bottom:35px}
+.sidebar p{font-size:12px;color:#a9cbb5;margin-bottom:18px}
+.sidebar a{display:block;color:white;text-decoration:none;padding:13px;margin:5px 0;border-radius:6px}
+.sidebar a:hover,.sidebar a.active{background:#23764a}
+main{flex:1;padding:30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.topbar h1{font-size:26px}
+.admin-label{background:#e0f2e6;color:#167441;padding:9px 15px;border-radius:20px}
+.welcome,.card,.panel{background:white;padding:24px;border-radius:10px;border:1px solid #e1eae3}
+.welcome{margin-bottom:24px}
+.welcome h2{color:#164b30;margin-bottom:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.card p{color:#728078;margin-bottom:12px;font-size:14px}
+.card h2{font-size:30px;color:#13834b}
+.panel{margin-top:25px;overflow-x:auto}
+.panel h2{margin-bottom:18px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #edf1ee;font-size:14px}
+th{color:#617267}
+.note{color:#718078;font-size:13px;margin-top:15px}
+@media(max-width:700px){
+.layout{display:block}.sidebar{width:100%}
+.sidebar a{display:inline-block}
+main{padding:18px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="logo">SULTARA TECH</div>
+<p>SUPER ADMIN PANEL</p>
+<a class="active" href="admin.html">Dashboard</a>
+<a href="#restaurants">Restaurants</a>
+<a href="#subscriptions">Subscriptions</a>
+<a href="#reports">Reports</a>
+<a href="index.html">Visit Website</a>
+</aside>
+
+<main>
+<div class="topbar">
+<h1>Super Admin Dashboard</h1>
+<span class="admin-label">Super Admin</span>
+</div>
+
+<div class="welcome">
+<h2>Welcome to Sultara Tech!</h2>
+<p>Manage your restaurant accounts and monitor your platform.</p>
+</div>
+
+<div class="cards">
+<div class="card"><p>Total Restaurants</p><h2 id="restaurantCount">0</h2></div>
+<div class="card"><p>Active Subscriptions</p><h2>0</h2></div>
+<div class="card"><p>Pending Approvals</p><h2>0</h2></div>
+<div class="card"><p>Total Branches</p><h2>0</h2></div>
+</div>
+
+<div class="panel" id="restaurants">
+<h2>Restaurant Management</h2>
+<table>
+<thead><tr><th>Restaurant</th><th>Owner</th><th>Email</th><th>Status</th></tr></thead>
+<tbody id="restaurantTable">
+<tr><td colspan="4">Restaurant records will appear here after database connection.</td></tr>
+</tbody>
+</table>
+<p class="note">Live database connection and admin security will be added next.</p>
+</div>
+
+<div class="panel" id="subscriptions">
+<h2>Subscription Management</h2>
+<p>Subscription plans will be managed here.</p>
+</div>
+
+<div class="panel" id="reports">
+<h2>Platform Reports</h2>
+<p>Platform analytics will be developed here.</p>
+</div>
+</main>
+</div>
+</body>
+</html>
