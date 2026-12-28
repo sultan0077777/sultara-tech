@@ -1,99 +1,34 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Restaurant Sign Up | Sultara Tech</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-font-family:Arial,sans-serif;
-background:#eff8f1;
-color:#20302a;
-padding:30px 15px;
-}
-
-.container{
-max-width:480px;
-margin:30px auto;
-background:white;
-padding:30px;
-border-radius:12px;
-box-shadow:0 5px 25px rgba(0,0,0,.08);
-}
-
+body{font-family:Arial,sans-serif;background:#eff8f1;color:#20302a;padding:30px 15px}
+.container{max-width:480px;margin:30px auto;background:white;padding:30px;border-radius:12px;box-shadow:0 5px 25px rgba(0,0,0,.08)}
 h1{text-align:center;color:#13834b;margin-bottom:8px}
 .subtitle{text-align:center;color:#68756c;margin-bottom:25px}
-
-.field-label{
-display:block;
-margin:14px 0 6px;
-font-weight:bold;
-}
-
-input:not([type="checkbox"]),select{
-width:100%;
-padding:12px;
-border:1px solid #d5e0d7;
-border-radius:6px;
-font-size:15px;
-}
-
-.show-option{
-display:flex;
-align-items:center;
-gap:8px;
-margin-top:9px;
-font-size:14px;
-}
-
-.show-option input{
-width:16px;
-height:16px;
-cursor:pointer;
-}
-
-button{
-width:100%;
-margin-top:18px;
-padding:14px;
-background:#13834b;
-color:white;
-border:0;
-border-radius:6px;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
-}
-
+.field-label{display:block;margin:14px 0 6px;font-weight:bold}
+input:not([type="checkbox"]),select{width:100%;padding:12px;border:1px solid #d5e0d7;border-radius:6px;font-size:15px}
+.show-option{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:14px}
+.show-option input{width:16px;height:16px}
+button{width:100%;margin-top:18px;padding:14px;background:#13834b;color:white;border:0;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
-
 #resendBtn{background:#2456a6}
-
-#message{
-margin-top:18px;
-text-align:center;
-line-height:1.5;
-overflow-wrap:anywhere;
-}
-
+#message{margin-top:18px;text-align:center;line-height:1.5;overflow-wrap:anywhere}
 .links{text-align:center;margin-top:20px}
 a{color:#13834b;text-decoration:none}
 </style>
 </head>
-
 <body>
-
 <div class="container">
-
 <h1>SULTARA TECH</h1>
 <p class="subtitle">Create Your Restaurant Account</p>
 
 <form id="signupForm">
-
 <label class="field-label" for="restaurant">Restaurant Name</label>
 <input id="restaurant" type="text" required>
 
@@ -118,9 +53,119 @@ a{color:#13834b;text-decoration:none}
 <label class="field-label" for="password">Password</label>
 <input id="password" type="password" minlength="8" required>
 
+<label class="field-label" for="confirmPassword">Confirm Password</label>
+<input id="confirmPassword" type="password" minlength="8" required>
+
 <div class="show-option">
 <input type="checkbox" id="showPassword">
 <label for="showPassword">Show Password</label>
 </div>
 
-<label class="field-label" for="confirm
+<button type="submit" id="submitBtn">Create Account</button>
+</form>
+
+<button type="button" id="resendBtn">Resend Confirmation Email</button>
+
+<p id="message" role="status" aria-live="polite"></p>
+
+<div class="links">
+Already have an account? <a href="login.html">Login</a>
+</div>
+</div>
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const form = document.getElementById("signupForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+const resendBtn = document.getElementById("resendBtn");
+const emailInput = document.getElementById("email");
+
+const redirectUrl = "https://sultan0077777.github.io/sultara-tech/";
+
+document.getElementById("showPassword").addEventListener("change", function(){
+  const type = this.checked ? "text" : "password";
+  document.getElementById("password").type = type;
+  document.getElementById("confirmPassword").type = type;
+});
+
+form.addEventListener("submit", async function(event){
+  event.preventDefault();
+  message.textContent = "";
+
+  const restaurant = document.getElementById("restaurant").value.trim();
+  const owner = document.getElementById("owner").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  const branches = document.getElementById("branches").value;
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if(password !== confirmPassword){
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Creating Account...";
+
+  try{
+    const { error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        emailRedirectTo: redirectUrl,
+        data: {
+          restaurant_name: restaurant,
+          owner_name: owner,
+          phone: phone,
+          branch_count: branches
+        }
+      }
+    });
+
+    if(error) throw error;
+
+    message.textContent = "Registration submitted. Check your email and spam folder for the confirmation link.";
+  }catch(error){
+    message.textContent = "Registration error: " + error.message;
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Create Account";
+  }
+});
+
+resendBtn.addEventListener("click", async function(){
+  const email = emailInput.value.trim().toLowerCase();
+
+  if(!email){
+    message.textContent = "Enter your registered email address first.";
+    emailInput.focus();
+    return;
+  }
+
+  resendBtn.disabled = true;
+  resendBtn.textContent = "Sending...";
+  message.textContent = "Requesting confirmation email...";
+
+  try{
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email,
+      options: { emailRedirectTo: redirectUrl }
+    });
+
+    if(error) throw error;
+
+    message.textContent = "Confirmation email request submitted. Check your inbox and spam folder.";
+  }catch(error){
+    message.textContent = "Unable to resend: " + error.message;
+  }finally{
+    resendBtn.disabled = false;
+    resendBtn.textContent = "Resend Confirmation Email";
+  }
+});
+</script>
+</body>
+</html>
